@@ -7,7 +7,7 @@ import Navbar from "@/components/Navbar";         // or "../components/Navbar"
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Techsurvi Assignment",
+  title: "sandesh Assignment",
   description: "E-commerce assignment",
 };
 

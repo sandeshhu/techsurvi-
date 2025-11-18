@@ -1,23 +1,53 @@
+'use client';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import AddToCartButton from '@/components/AddToCartButton';
+import { useParams } from 'next/navigation';
 
-async function getProduct(id: string) {
-  try {
-    const res = await fetch(`https://fakestoreapi.com/products/${id}`);
-    if (!res.ok) throw new Error('Failed to fetch product');
-    return res.json();
-  } catch (error) {
-    console.error('Error fetching product:', error);
-    return null; // Return null to handle in component
-  }
+interface Product {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  image: string;
+  category: string;
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const product = await getProduct(id);
+export default function ProductPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!product) {
-    return <div className="text-center py-12">Product not found or failed to load.</div>;
+  useEffect(() => {
+    async function getProduct() {
+      try {
+        const res = await fetch(`https://fakestoreapi.com/products/${id}`);
+        if (!res.ok) throw new Error('Failed to fetch product');
+        const data = await res.json();
+        setProduct(data);
+      } catch (error) {
+        console.error('Error fetching product:', error);
+        setError('Product not found or failed to load.');
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (id) getProduct();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="text-center py-12">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+        <p className="mt-4 text-gray-600">Loading product...</p>
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return <div className="text-center py-12">{error || 'Product not found.'}</div>;
   }
 
   return (
