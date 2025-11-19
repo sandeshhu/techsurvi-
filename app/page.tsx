@@ -17,46 +17,18 @@ export default function Home() {
 
   useEffect(() => {
     async function getProducts() {
-      const maxRetries = 3;
-      let lastError: Error | null = null;
-
-      for (let attempt = 1; attempt <= maxRetries; attempt++) {
-        try {
-          setError(null);
-          const res = await fetch('/api/products', {
-            method: 'GET',
-            headers: {
-              'User-Agent': 'Mozilla/5.0 (compatible; TechSurvi/1.0)',
-              'Accept': 'application/json',
-            },
-          });
-
-          if (!res.ok) {
-            throw new Error(`HTTP ${res.status}: Failed to fetch data`);
-          }
-
-          const data = await res.json();
-          setProducts(data);
-          setError(null);
-          return;
-        } catch (err) {
-          lastError = err instanceof Error ? err : new Error(String(err));
-          console.warn(`Attempt ${attempt}/${maxRetries} failed:`, lastError);
-
-          if (attempt < maxRetries) {
-            // Wait before retrying (exponential backoff)
-            await new Promise((resolve) =>
-              setTimeout(resolve, Math.pow(2, attempt - 1) * 500)
-            );
-          }
+      try {
+        const res = await fetch('/api/products');
+        if (!res.ok) {
+          throw new Error('Failed to fetch products');
         }
+        const data = await res.json();
+        setProducts(data);
+        setLoading(false);
+      } catch (err) {
+        setError('Failed to load products');
+        setLoading(false);
       }
-
-      if (lastError) {
-        console.error('Failed to fetch products after retries:', lastError);
-        setError('Failed to load products. Please refresh the page.');
-      }
-      setLoading(false);
     }
 
     getProducts();
@@ -64,9 +36,18 @@ export default function Home() {
 
   if (loading) {
     return (
-      <div className="text-center py-12">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-        <p className="mt-4 text-gray-600">Loading products...</p>
+      <div>
+        <h1 className="text-3xl font-bold mb-8">All Products</h1>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div key={index} className="bg-white rounded-lg shadow-md p-4 animate-pulse">
+              <div className="w-full h-48 bg-gray-300 rounded mb-4"></div>
+              <div className="h-4 bg-gray-300 rounded mb-2"></div>
+              <div className="h-4 bg-gray-300 rounded w-3/4 mb-2"></div>
+              <div className="h-6 bg-gray-300 rounded w-1/2"></div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -85,9 +66,17 @@ export default function Home() {
     );
   }
 
+  if (products.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-gray-600">No products found</p>
+      </div>
+    );
+  }
+
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-8">All Products</h1>
+      <h1 className="text-3xl font-bold mb-8">All Products ({products.length})</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {products.map((product) => (
           <ProductCard

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { useState } from 'react';
 
 interface ProductProps {
   id: number;
@@ -10,10 +11,26 @@ interface ProductProps {
 }
 
 export default function ProductCard({ id, title, price, image, category }: ProductProps) {
+  const [imageError, setImageError] = useState(false);
+
   return (
     <Link href={`/product/${id}`} className="group block border rounded-lg p-4 hover:shadow-lg transition bg-white">
-      <div className="relative h-64 w-full mb-4">
-        <Image src={image} alt={title} fill className="object-contain group-hover:scale-105 transition duration-300" />
+      <div className="relative h-64 w-full mb-4 bg-gray-100 rounded">
+        {!imageError ? (
+          <Image
+            src={image}
+            alt={title}
+            fill
+            className="object-contain group-hover:scale-105 transition duration-300"
+            onError={() => setImageError(true)}
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            priority={false}
+          />
+        ) : (
+          <div className="flex items-center justify-center h-full bg-gray-200 text-gray-400">
+            <span>Image not available</span>
+          </div>
+        )}
       </div>
       <div className="space-y-2">
         <p className="text-xs text-gray-500 uppercase tracking-wide">{category}</p>

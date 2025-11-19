@@ -16,9 +16,6 @@ export default function Navbar() {
           <Store />
           <span>sandeshop</span>
         </Link>
-        <Link href="/" className="text-gray-700 hover:text-blue-600 px-3 p-2 rounded-md text-sm font-large">
-          product
-        </Link>
         <Link href="/cart" className="relative p-2 hover:bg-gray-100 rounded-full transition">
           <ShoppingCart className="w-6 h-6 text-gray-700" />
           {totalItems > 0 && (
