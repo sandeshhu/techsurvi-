@@ -17,24 +17,48 @@ export default function Home() {
 
   useEffect(() => {
     async function getProducts() {
-      try {
-        const res = await fetch('/api/products', {
-          method: 'GET',
-          headers: {
-            'User-Agent': 'Mozilla/5.0 (compatible; TechSurvi/1.0)',
-            'Accept': 'application/json',
-          },
-        });
-        if (!res.ok) throw new Error('Failed to fetch data');
-        const data = await res.json();
-        setProducts(data);
-      } catch (error) {
-        console.error('Error fetching products:', error);
-        setError('Failed to load products');
-      } finally {
-        setLoading(false);
+      const maxRetries = 3;
+      let lastError: Error | null = null;
+
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          setError(null);
+          const res = await fetch('/api/products', {
+            method: 'GET',
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (compatible; TechSurvi/1.0)',
+              'Accept': 'application/json',
+            },
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}: Failed to fetch data`);
+          }
+
+          const data = await res.json();
+          setProducts(data);
+          setError(null);
+          return;
+        } catch (err) {
+          lastError = err instanceof Error ? err : new Error(String(err));
+          console.warn(`Attempt ${attempt}/${maxRetries} failed:`, lastError);
+
+          if (attempt < maxRetries) {
+            // Wait before retrying (exponential backoff)
+            await new Promise((resolve) =>
+              setTimeout(resolve, Math.pow(2, attempt - 1) * 500)
+            );
+          }
+        }
       }
+
+      if (lastError) {
+        console.error('Failed to fetch products after retries:', lastError);
+        setError('Failed to load products. Please refresh the page.');
+      }
+      setLoading(false);
     }
+
     getProducts();
   }, []);
 
@@ -50,7 +74,13 @@ export default function Home() {
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-red-600">{error}</p>
+        <p className="text-red-600 mb-4">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+        >
+          Retry
+        </button>
       </div>
     );
   }

@@ -14,7 +14,10 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2 text-blue-600 font-bold text-xl">
           <Store />
-          <span>TechShop</span>
+          <span>sandeshop</span>
+        </Link>
+        <Link href="/" className="text-gray-700 hover:text-blue-600 px-3 p-2 rounded-md text-sm font-large">
+          product
         </Link>
         <Link href="/cart" className="relative p-2 hover:bg-gray-100 rounded-full transition">
           <ShoppingCart className="w-6 h-6 text-gray-700" />
