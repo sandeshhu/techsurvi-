@@ -18,7 +18,7 @@ export default function Home() {
   useEffect(() => {
     async function getProducts() {
       try {
-        const res = await fetch('https://fakestoreapi.com/products', {
+        const res = await fetch('/api/products', {
           method: 'GET',
           headers: {
             'User-Agent': 'Mozilla/5.0 (compatible; TechSurvi/1.0)',
